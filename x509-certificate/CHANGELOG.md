@@ -10,6 +10,8 @@ Released on ReleaseDate.
 * `bytes` 1.8 -> 1.10.
 * Fix an integer overflow panic in `GeneralizedTime` fractional seconds
   parsing for fractional seconds having more than 9 digits.
+* Never emit/encode algorithm parameters for ECDSA when using SHA-2. Fixes
+  RFC 5758 compliance.
 
 ## 0.25.0
 

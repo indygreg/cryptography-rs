@@ -7,10 +7,10 @@
 use {
     crate::{asn1time::*, rfc3280::*},
     bcder::{
+        BitString, Captured, Integer, Mode, OctetString, Oid, Tag,
         decode::{BytesSource, Constructed, DecodeError, IntoSource, Source},
         encode,
         encode::{PrimitiveContent, Values},
-        BitString, Captured, Integer, Mode, OctetString, Oid, Tag,
     },
     bytes::Bytes,
     std::{
@@ -70,17 +70,25 @@ impl AlgorithmIdentifier {
     }
 
     fn encoded_values(&self, mode: Mode) -> impl Values + '_ {
-        // parameters is strictly OPTIONAL, which means we can omit it completely.
-        // However, it is common to see this field encoded as NULL and some
-        // parsers seem to insist the NULL be there or else they refuse to
-        // parse the ASN.1. So we ensure this field is always set.
-        let captured = if let Some(params) = self.parameters.as_ref() {
-            params.clone()
+        // RFC 5758: For ECDSA with SHA-2, parameters MUST be omitted.
+        // OID prefix 1.2.840.10045.4.3 corresponds to ecdsa-with-SHA2 family
+        let ecdsa_sha2_prefix = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03];
+        let is_ecdsa_sha2 = self.algorithm.0.as_ref().starts_with(&ecdsa_sha2_prefix);
+
+        let params = if is_ecdsa_sha2 {
+            None
+        } else if self.parameters.is_some() {
+            self.parameters.clone()
         } else {
-            AlgorithmParameter(Captured::from_values(mode, ().encode_as(Tag::NULL)))
+            // Fallback: provide NULL for RSA/others to satisfy picky parsers
+            Some(AlgorithmParameter(Captured::from_values(
+                mode,
+                ().encode_as(Tag::NULL),
+            )))
         };
 
-        encode::sequence((self.algorithm.clone().encode(), captured))
+        // By passing an Option as the second element, bcder will omit it if it is None
+        encode::sequence((self.algorithm.clone().encode(), params))
     }
 }
 
@@ -305,8 +313,7 @@ impl TbsCertificate {
                 let subject_unique_id = cons.take_opt_constructed_if(Tag::CTX_2, |cons| {
                     UniqueIdentifier::take_from(cons)
                 })?;
-                let extensions =
-                    cons.take_opt_constructed_if(Tag::CTX_3, Extensions::take_from)?;
+                let extensions = cons.take_opt_constructed_if(Tag::CTX_3, Extensions::take_from)?;
 
                 res = Some(Self {
                     version,
