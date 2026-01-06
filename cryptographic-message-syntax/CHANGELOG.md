@@ -9,6 +9,8 @@ Released on ReleaseDate.
 * MSRV 1.85 -> 1.88.
 * `bytes` 1.8 -> 1.10.
 * `reqest` 0.12 -> 0.13.
+* There is now an API to control the CMS version emitted in signatures.
+  Custom versions currently change nothing beyond the version number.
 
 ## 0.28.0
 
