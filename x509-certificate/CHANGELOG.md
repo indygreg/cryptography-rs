@@ -8,6 +8,8 @@ Released on ReleaseDate.
 
 * MSRV 1.85 -> 1.88.
 * `bytes` 1.8 -> 1.10.
+* Fix an integer overflow panic in `GeneralizedTime` fractional seconds
+  parsing for fractional seconds having more than 9 digits.
 
 ## 0.25.0
 

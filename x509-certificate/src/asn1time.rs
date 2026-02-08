@@ -6,9 +6,9 @@
 
 use {
     bcder::{
+        Mode, Tag,
         decode::{Constructed, DecodeError, Primitive, SliceSource, Source},
         encode::{PrimitiveContent, Values},
-        Mode, Tag,
     },
     chrono::{Datelike, TimeZone, Timelike},
     std::{
@@ -208,6 +208,14 @@ impl GeneralizedTime {
                     {
                         let digits_count = nondigit_offset - 1;
 
+                        // GeneralizedTime fractional seconds must not exceed 9 digits (nanosecond precision)
+                        if digits_count > 9 {
+                            return Err(source.content_err(format!(
+                                "fractional seconds too precise: {} digits (maximum 9 for nanosecond precision)",
+                                digits_count
+                            )));
+                        }
+
                         let (digits, remaining) = remaining.split_at(nondigit_offset);
 
                         let mut digits = std::str::from_utf8(&digits[1..])
@@ -261,7 +269,7 @@ impl GeneralizedTime {
                             return Err(source.content_err(format!(
                                 "`{}` does not begin with a +- offset",
                                 String::from_utf8_lossy(remaining)
-                            )))
+                            )));
                         }
                     };
 
@@ -556,120 +564,166 @@ mod test {
                 GeneralizedTimeAllowedTimezone::Any,
                 GeneralizedTimeAllowedTimezone::Z,
             ] {
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b""),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"abcd"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"2022"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"202201"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"2022013012"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"202201301230"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015."),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015.a"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015.0a"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015a"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015-"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015+"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015+01"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015+01000"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015+0100a"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015-01000"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
-                assert!(GeneralizedTime::parse(
-                    SliceSource::new(b"20220130123015-0100a"),
-                    allow_fractional_seconds,
-                    allowed_timezone
-                )
-                .is_err());
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b""),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"abcd"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"2022"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"202201"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"2022013012"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"202201301230"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015."),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015.a"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015.0a"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015a"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015-"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015+"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015+01"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015+01000"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015+0100a"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015-01000"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130123015-0100a"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
+                assert!(
+                    GeneralizedTime::parse(
+                        SliceSource::new(b"20220130204612.2013600332201~303Z"),
+                        allow_fractional_seconds,
+                        allowed_timezone
+                    )
+                    .is_err()
+                );
             }
         }
     }
