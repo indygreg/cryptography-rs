@@ -12,6 +12,8 @@ Released on ReleaseDate.
   parsing for fractional seconds having more than 9 digits.
 * Never emit/encode algorithm parameters for ECDSA when using SHA-2. Fixes
   RFC 5758 compliance.
+* Never emit/encode algorithm parameters for ED25519. Fixes RFC 8410
+  compliance.
 
 ## 0.25.0
 

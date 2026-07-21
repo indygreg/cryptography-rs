@@ -84,7 +84,7 @@ const OID_ED25519_KEY_AGREEMENT: ConstOid = Oid(&[43, 101, 110]);
 /// Edwards curve digital signature algorithm.
 ///
 /// 1.3.101.112
-const OID_ED25519_SIGNATURE_ALGORITHM: ConstOid = Oid(&[43, 101, 112]);
+pub(crate) const OID_ED25519_SIGNATURE_ALGORITHM: ConstOid = Oid(&[43, 101, 112]);
 
 /// Elliptic curve identifier for secp256r1.
 ///

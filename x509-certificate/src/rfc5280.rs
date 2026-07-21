@@ -5,7 +5,7 @@
 /*! ASN.1 types defined RFC 5280. */
 
 use {
-    crate::{asn1time::*, rfc3280::*},
+    crate::{algorithm::OID_ED25519_SIGNATURE_ALGORITHM, asn1time::*, rfc3280::*},
     bcder::{
         BitString, Captured, Integer, Mode, OctetString, Oid, Tag,
         decode::{BytesSource, Constructed, DecodeError, IntoSource, Source},
@@ -75,7 +75,10 @@ impl AlgorithmIdentifier {
         let ecdsa_sha2_prefix = [0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03];
         let is_ecdsa_sha2 = self.algorithm.0.as_ref().starts_with(&ecdsa_sha2_prefix);
 
-        let params = if is_ecdsa_sha2 {
+        // RFC 8410 requires absent for ED25519.
+        let is_ed25519 = self.algorithm == OID_ED25519_SIGNATURE_ALGORITHM;
+
+        let params = if is_ecdsa_sha2 || is_ed25519 {
             None
         } else if self.parameters.is_some() {
             self.parameters.clone()
