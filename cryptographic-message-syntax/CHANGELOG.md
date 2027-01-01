@@ -14,6 +14,9 @@ Released on ReleaseDate.
 * The `ContentInfo` struct from RFC 5652 is now properly encoded with
   `[0] EXPLICIT`. Previously, this was missing and some parsers may have
   rejected the output.
+* The `Accuracy` struct from RFC 3161 is now properly encoded and decoded.
+  Before, the `millis` and `micros` fields were handled as constructed values
+  instead of implicit primitives.
 
 ## 0.28.0
 
