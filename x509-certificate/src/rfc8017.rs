@@ -5,9 +5,9 @@
 //! ASN.1 primitives defined by RFC 8017.
 
 use bcder::{
+    Unsigned,
     decode::{Constructed, DecodeError, Source},
     encode::{self, PrimitiveContent, Values},
-    Unsigned,
 };
 
 /// RSA Public Key.

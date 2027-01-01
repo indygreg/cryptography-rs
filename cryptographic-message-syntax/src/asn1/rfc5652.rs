@@ -15,10 +15,10 @@ this crate relies on for certificate parsing functionality.
 use {
     crate::asn1::rfc3281::AttributeCertificate,
     bcder::{
+        BitString, Captured, ConstOid, Integer, Mode, OctetString, Oid, Tag,
         decode::{Constructed, DecodeError, Source},
         encode,
         encode::{PrimitiveContent, Values},
-        BitString, Captured, ConstOid, Integer, Mode, OctetString, Oid, Tag,
     },
     std::{
         fmt::{Debug, Formatter},
@@ -591,14 +591,14 @@ pub enum SignerIdentifier {
 
 impl SignerIdentifier {
     pub fn take_from<S: Source>(cons: &mut Constructed<S>) -> Result<Self, DecodeError<S::Error>> {
-        match cons.take_opt_constructed_if(Tag::CTX_0, |cons| SubjectKeyIdentifier::take_from(cons))?
-        { Some(identifier) => {
-            Ok(Self::SubjectKeyIdentifier(identifier))
-        } _ => {
-            Ok(Self::IssuerAndSerialNumber(
+        match cons
+            .take_opt_constructed_if(Tag::CTX_0, |cons| SubjectKeyIdentifier::take_from(cons))?
+        {
+            Some(identifier) => Ok(Self::SubjectKeyIdentifier(identifier)),
+            _ => Ok(Self::IssuerAndSerialNumber(
                 IssuerAndSerialNumber::take_from(cons)?,
-            ))
-        }}
+            )),
+        }
     }
 }
 
@@ -1185,18 +1185,24 @@ impl CertificateChoices {
         // TODO these first 2 need methods that parse an already entered SEQUENCE.
         match cons
             .take_opt_constructed_if(Tag::CTX_2, |cons| AttributeCertificateV2::take_from(cons))?
-        { Some(certificate) => {
-            Ok(Some(Self::AttributeCertificateV2(Box::new(certificate))))
-        } _ => { match cons
-            .take_opt_constructed_if(Tag::CTX_3, |cons| OtherCertificateFormat::take_from(cons))?
-        { Some(certificate) => {
-            Ok(Some(Self::Other(Box::new(certificate))))
-        } _ => { match cons.take_opt_constructed(|_, cons| Certificate::from_sequence(cons))?
-        { Some(certificate) => {
-            Ok(Some(Self::Certificate(Box::new(certificate))))
-        } _ => {
-            Ok(None)
-        }}}}}}
+        {
+            Some(certificate) => Ok(Some(Self::AttributeCertificateV2(Box::new(certificate)))),
+            _ => {
+                match cons.take_opt_constructed_if(Tag::CTX_3, |cons| {
+                    OtherCertificateFormat::take_from(cons)
+                })? {
+                    Some(certificate) => Ok(Some(Self::Other(Box::new(certificate)))),
+                    _ => {
+                        match cons
+                            .take_opt_constructed(|_, cons| Certificate::from_sequence(cons))?
+                        {
+                            Some(certificate) => Ok(Some(Self::Certificate(Box::new(certificate)))),
+                            _ => Ok(None),
+                        }
+                    }
+                }
+            }
+        }
     }
 
     pub fn encode_ref(&self) -> impl Values + '_ {

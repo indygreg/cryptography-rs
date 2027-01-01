@@ -6,15 +6,15 @@
 
 use {
     crate::rfc4519::{
-        OID_COMMON_NAME, OID_COUNTRY_NAME, OID_LOCALITY_NAME, OID_ORGANIZATIONAL_UNIT_NAME,
-        OID_ORGANIZATION_NAME, OID_STATE_PROVINCE_NAME,
+        OID_COMMON_NAME, OID_COUNTRY_NAME, OID_LOCALITY_NAME, OID_ORGANIZATION_NAME,
+        OID_ORGANIZATIONAL_UNIT_NAME, OID_STATE_PROVINCE_NAME,
     },
     bcder::{
+        Captured, Mode, OctetString, Oid, Tag,
         decode::{BytesSource, Constructed, DecodeError, Source},
         encode,
         encode::{PrimitiveContent, Values},
         string::{Ia5String, PrintableString, Utf8String},
-        Captured, Mode, OctetString, Oid, Tag,
     },
     std::{
         fmt::{Debug, Display, Formatter},
@@ -55,37 +55,72 @@ pub enum GeneralName {
 
 impl GeneralName {
     pub fn take_from<S: Source>(cons: &mut Constructed<S>) -> Result<Self, DecodeError<S::Error>> {
-        match cons.take_opt_constructed_if(Tag::CTX_0, |cons| AnotherName::take_from(cons))?
-        { Some(name) => {
-            Ok(Self::OtherName(name))
-        } _ => { match cons.take_opt_constructed_if(Tag::CTX_1, |cons| Ia5String::take_from(cons))?
-        { Some(name) => {
-            Ok(Self::Rfc822Name(name))
-        } _ => { match cons.take_opt_constructed_if(Tag::CTX_2, |cons| Ia5String::take_from(cons))?
-        { Some(name) => {
-            Ok(Self::DnsName(name))
-        } _ => if let Some(name) =
-            cons.take_opt_constructed_if(Tag::CTX_3, |cons| OrAddress::take_from(cons))?
-        {
-            Ok(Self::X400Address(name))
-        } else { match cons.take_opt_constructed_if(Tag::CTX_4, |cons| Name::take_from(cons))?
-        { Some(name) => {
-            Ok(Self::DirectoryName(name))
-        } _ => { match cons.take_opt_constructed_if(Tag::CTX_5, |cons| EdiPartyName::take_from(cons))?
-        { Some(name) => {
-            Ok(Self::EdiPartyName(name))
-        } _ => { match cons.take_opt_constructed_if(Tag::CTX_6, |cons| Ia5String::take_from(cons))?
-        { Some(name) => {
-            Ok(Self::UniformResourceIdentifier(name))
-        } _ => { match cons.take_opt_constructed_if(Tag::ctx(7), |cons| OctetString::take_from(cons))?
-        { Some(name) => {
-            Ok(Self::IpAddress(name))
-        } _ => { match cons.take_opt_constructed_if(Tag::ctx(8), |cons| Oid::take_from(cons))?
+        match cons.take_opt_constructed_if(Tag::CTX_0, |cons| AnotherName::take_from(cons))? {
+            Some(name) => Ok(Self::OtherName(name)),
+            _ => {
+                match cons.take_opt_constructed_if(Tag::CTX_1, |cons| Ia5String::take_from(cons))? {
+                    Some(name) => Ok(Self::Rfc822Name(name)),
+                    _ => {
+                        match cons.take_opt_constructed_if(Tag::CTX_2, |cons| {
+                            Ia5String::take_from(cons)
+                        })? {
+                            Some(name) => Ok(Self::DnsName(name)),
+                            _ => {
+                                if let Some(name) = cons
+                                    .take_opt_constructed_if(Tag::CTX_3, |cons| {
+                                        OrAddress::take_from(cons)
+                                    })?
+                                {
+                                    Ok(Self::X400Address(name))
+                                } else {
+                                    match cons.take_opt_constructed_if(Tag::CTX_4, |cons| {
+                                        Name::take_from(cons)
+                                    })? {
+                                        Some(name) => Ok(Self::DirectoryName(name)),
+                                        _ => {
+                                            match cons
+                                                .take_opt_constructed_if(Tag::CTX_5, |cons| {
+                                                    EdiPartyName::take_from(cons)
+                                                })? {
+                                                Some(name) => Ok(Self::EdiPartyName(name)),
+                                                _ => {
+                                                    match cons.take_opt_constructed_if(
+                                                        Tag::CTX_6,
+                                                        |cons| Ia5String::take_from(cons),
+                                                    )? {
+                                                        Some(name) => Ok(
+                                                            Self::UniformResourceIdentifier(name),
+                                                        ),
+                                                        _ => {
+                                                            match cons.take_opt_constructed_if(
+                                                                Tag::ctx(7),
+                                                                |cons| OctetString::take_from(cons),
+                                                            )? {
+                                                                Some(name) => {
+                                                                    Ok(Self::IpAddress(name))
+                                                                }
+                                                                _ => {
+                                                                    match cons.take_opt_constructed_if(Tag::ctx(8), |cons| Oid::take_from(cons))?
         { Some(name) => {
             Ok(Self::RegisteredId(name))
         } _ => {
             Err(cons.content_err("unexpected GeneralName variant"))
-        }}}}}}}}}}}}}}}}
+        }}
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     pub fn encode_ref(&self) -> impl Values + '_ {
@@ -782,23 +817,31 @@ impl AttributeValue {
         self.0.clone().decode(|cons| {
             match cons.take_opt_value_if(Tag::NUMERIC_STRING, |content| {
                 bcder::NumericString::from_content(content)
-            })? { Some(s) => {
-                Ok(s.to_string())
-            } _ => { match cons.take_opt_value_if(Tag::PRINTABLE_STRING, |content| {
-                bcder::PrintableString::from_content(content)
-            })? { Some(s) => {
-                Ok(s.to_string())
-            } _ => { match cons.take_opt_value_if(Tag::UTF8_STRING, |content| {
-                bcder::Utf8String::from_content(content)
-            })? { Some(s) => {
-                Ok(s.to_string())
-            } _ => { match cons.take_opt_value_if(Tag::IA5_STRING, |content| {
-                bcder::Ia5String::from_content(content)
-            })? { Some(s) => {
-                Ok(s.to_string())
-            } _ => {
-                Ok(DirectoryString::take_from(cons)?.to_string())
-            }}}}}}}}
+            })? {
+                Some(s) => Ok(s.to_string()),
+                _ => {
+                    match cons.take_opt_value_if(Tag::PRINTABLE_STRING, |content| {
+                        bcder::PrintableString::from_content(content)
+                    })? {
+                        Some(s) => Ok(s.to_string()),
+                        _ => {
+                            match cons.take_opt_value_if(Tag::UTF8_STRING, |content| {
+                                bcder::Utf8String::from_content(content)
+                            })? {
+                                Some(s) => Ok(s.to_string()),
+                                _ => {
+                                    match cons.take_opt_value_if(Tag::IA5_STRING, |content| {
+                                        bcder::Ia5String::from_content(content)
+                                    })? {
+                                        Some(s) => Ok(s.to_string()),
+                                        _ => Ok(DirectoryString::take_from(cons)?.to_string()),
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         })
     }
 

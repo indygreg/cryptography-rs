@@ -4,8 +4,8 @@
 
 use {
     bcder::{
-        decode::{Constructed, DecodeError, Source},
         BitString, Oid,
+        decode::{Constructed, DecodeError, Source},
     },
     x509_certificate::{asn1time::*, rfc3280::*, rfc5280::*},
 };

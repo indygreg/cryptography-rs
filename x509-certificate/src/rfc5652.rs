@@ -10,9 +10,9 @@
 
 use {
     bcder::{
+        Captured, Mode, Oid,
         decode::{Constructed, DecodeError, Source},
         encode::{self, PrimitiveContent, Values},
-        Captured, Mode, Oid,
     },
     std::{
         fmt::{Debug, Formatter},

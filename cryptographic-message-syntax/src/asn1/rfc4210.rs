@@ -5,9 +5,9 @@
 //! ASN.1 types defined by RFC 4210.
 
 use bcder::{
+    Tag, Utf8String,
     decode::{Constructed, DecodeError, Source},
     encode::{self, Values},
-    Tag, Utf8String,
 };
 
 /// PKI free text.

@@ -7,9 +7,9 @@
 use {
     crate::asn1::{rfc4210::PkiFreeText, rfc5652::ContentInfo},
     bcder::{
+        ConstOid, Integer, OctetString, Oid, Tag,
         decode::{Constructed, DecodeError, Primitive, Source},
         encode::{self, PrimitiveContent, Values},
-        ConstOid, Integer, OctetString, Oid, Tag,
     },
     x509_certificate::{
         asn1time::GeneralizedTime,

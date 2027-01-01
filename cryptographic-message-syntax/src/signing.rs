@@ -6,30 +6,30 @@
 
 use {
     crate::{
+        CmsError,
         asn1::{
             rfc3161::OID_TIME_STAMP_TOKEN,
             rfc5652::{
                 CertificateChoices, CertificateSet, CmsVersion, DigestAlgorithmIdentifier,
                 DigestAlgorithmIdentifiers, EncapsulatedContentInfo, IssuerAndSerialNumber,
-                SignatureValue, SignedAttributes, SignedData, SignerIdentifier, SignerInfo,
-                SignerInfos, UnsignedAttributes, OID_CONTENT_TYPE, OID_ID_DATA, OID_ID_SIGNED_DATA,
-                OID_MESSAGE_DIGEST, OID_SIGNING_TIME,
+                OID_CONTENT_TYPE, OID_ID_DATA, OID_ID_SIGNED_DATA, OID_MESSAGE_DIGEST,
+                OID_SIGNING_TIME, SignatureValue, SignedAttributes, SignedData, SignerIdentifier,
+                SignerInfo, SignerInfos, UnsignedAttributes,
             },
         },
-        time_stamp_protocol::{time_stamp_message_http, TimeStampError},
-        CmsError,
+        time_stamp_protocol::{TimeStampError, time_stamp_message_http},
     },
     bcder::{
-        encode::{PrimitiveContent, Values},
         Captured, Mode, OctetString, Oid,
+        encode::{PrimitiveContent, Values},
     },
     bytes::Bytes,
     reqwest::IntoUrl,
     std::collections::HashSet,
     x509_certificate::{
+        CapturedX509Certificate, DigestAlgorithm, KeyInfoSigner, SignatureAlgorithm,
         asn1time::UtcTime,
         rfc5652::{Attribute, AttributeValue},
-        CapturedX509Certificate, DigestAlgorithm, KeyInfoSigner, SignatureAlgorithm,
     },
 };
 
@@ -302,9 +302,10 @@ impl<'a> SignedDataBuilder<'a> {
             seen_digest_algorithms.insert(signer.digest_algorithm);
 
             if let Some(signing_certificate) = &signer.signing_certificate
-                && !seen_certificates.iter().any(|x| x == signing_certificate) {
-                    seen_certificates.push(signing_certificate.clone());
-                }
+                && !seen_certificates.iter().any(|x| x == signing_certificate)
+            {
+                seen_certificates.push(signing_certificate.clone());
+            }
 
             let version = CmsVersion::V1;
             let digest_algorithm = DigestAlgorithmIdentifier {
@@ -497,7 +498,7 @@ mod tests {
     use {
         super::*,
         crate::SignedData,
-        x509_certificate::{testutil::*, EcdsaCurve},
+        x509_certificate::{EcdsaCurve, testutil::*},
     };
 
     const DIGICERT_TIMESTAMP_URL: &str = "http://timestamp.digicert.com";

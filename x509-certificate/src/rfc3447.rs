@@ -7,9 +7,9 @@
 use {
     crate::rfc5280::AlgorithmIdentifier,
     bcder::{
+        Mode, OctetString, Unsigned,
         decode::{Constructed, DecodeError, Source},
         encode::{self, PrimitiveContent, Values},
-        Mode, OctetString, Unsigned,
     },
     std::{
         io::Write,

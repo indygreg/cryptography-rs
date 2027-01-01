@@ -7,9 +7,9 @@
 use {
     crate::rfc5480::EcParameters,
     bcder::{
+        BitString, ConstOid, Integer, OctetString, Oid, Tag,
         decode::{Constructed, DecodeError, Source},
         encode::{self, PrimitiveContent, Values},
-        BitString, ConstOid, Integer, OctetString, Oid, Tag,
     },
 };
 

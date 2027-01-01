@@ -12,9 +12,9 @@ use {
         rfc5958::Attributes,
     },
     bcder::{
+        BitString, Integer, Mode, Tag,
         decode::{Constructed, DecodeError, Source},
         encode::{self, PrimitiveContent, Values},
-        BitString, Integer, Mode, Tag,
     },
     std::io::Write,
 };

@@ -5,9 +5,9 @@
 //! ASN.1 primitives defined by RFC 5480.
 
 use bcder::{
+    Oid, Tag,
     decode::{Constructed, DecodeError, Source},
     encode::{PrimitiveContent, Values},
-    Oid, Tag,
 };
 
 /// Elliptic curve parameters.
@@ -29,20 +29,21 @@ pub enum EcParameters {
 
 impl EcParameters {
     pub fn take_from<S: Source>(cons: &mut Constructed<S>) -> Result<Self, DecodeError<S::Error>> {
-        match Oid::take_opt_from(cons)? { Some(oid) => {
-            Ok(Self::NamedCurve(oid))
-        } _ => {
-            let null_value = cons.take_opt_primitive_if(Tag::NULL, |cons| {
-                cons.take_all()?;
-                Ok(())
-            })?;
+        match Oid::take_opt_from(cons)? {
+            Some(oid) => Ok(Self::NamedCurve(oid)),
+            _ => {
+                let null_value = cons.take_opt_primitive_if(Tag::NULL, |cons| {
+                    cons.take_all()?;
+                    Ok(())
+                })?;
 
-            if null_value.is_some() {
-                Ok(Self::ImplicitCurve)
-            } else {
-                Err(cons.content_err("parsing of SpecifiecECDomain not implemented"))
+                if null_value.is_some() {
+                    Ok(Self::ImplicitCurve)
+                } else {
+                    Err(cons.content_err("parsing of SpecifiecECDomain not implemented"))
+                }
             }
-        }}
+        }
     }
 
     pub fn encode_ref_as(&self, tag: Tag) -> impl Values + '_ {

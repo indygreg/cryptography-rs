@@ -7,9 +7,9 @@
 use {
     crate::{rfc5280::AlgorithmIdentifier, rfc5652::Attribute, rfc5915::EcPrivateKey},
     bcder::{
+        BitString, Integer, Mode, OctetString, Tag,
         decode::{Constructed, DecodeError, IntoSource, Source},
         encode::{self, PrimitiveContent, Values},
-        BitString, Integer, Mode, OctetString, Tag,
     },
     std::ops::{Deref, DerefMut},
 };
