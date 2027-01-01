@@ -15,14 +15,14 @@ readme = "README.md"
 test = []
 
 [dependencies]
-bcder = "0.7.6"
-bytes = "1.11.1"
-chrono = { version = "0.4.44", default-features = false, features = ["clock"] }
-der = { version = "0.7.10", features = ["alloc", "zeroize"] }
+bcder = "0.7.7"
+bytes = "1.12.2"
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+der = { version = "0.8.3", features = ["alloc", "zeroize"] }
 hex = "0.4.3"
-pem = "3.0.6"
+pem = "4.0.1"
 ring = "0.17.14"
-signature = { version = "2.2.0", features = ["std"] }
-spki = { version = "0.7.3", features = ["alloc"] }
-thiserror = "2.0.18"
-zeroize = { version = "1.8.2", features = ["derive"] }
+signature = { version = "3.0.0" }
+spki = { version = "0.8.1", features = ["alloc"] }
+thiserror = "2.0.30"
+zeroize = { version = "1.9.2", features = ["derive"] }
