@@ -6,6 +6,10 @@
 
 Released on ReleaseDate.
 
+## 0.26.0
+
+Released on 2027-01-01.
+
 * MSRV 1.85 -> 1.88.
 * `bytes` 1.8 -> 1.10.
 * Fix an integer overflow panic in `GeneralizedTime` fractional seconds

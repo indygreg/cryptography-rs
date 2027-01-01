@@ -6,6 +6,10 @@
 
 Released on ReleaseDate.
 
+## 0.29.0
+
+Released on 2027-01-01.
+
 * MSRV 1.85 -> 1.88.
 * `bytes` 1.8 -> 1.10.
 * `reqest` 0.12 -> 0.13.
