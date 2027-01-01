@@ -14,6 +14,7 @@ Released on ReleaseDate.
   RFC 5758 compliance.
 * Never emit/encode algorithm parameters for ED25519. Fixes RFC 8410
   compliance.
+* Switch ED25519 OID from 1.3.101.110 to 1.3.101.112.
 
 ## 0.25.0
 
