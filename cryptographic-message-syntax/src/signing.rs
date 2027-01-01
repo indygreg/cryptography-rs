@@ -301,11 +301,10 @@ impl<'a> SignedDataBuilder<'a> {
         for signer in &self.signers {
             seen_digest_algorithms.insert(signer.digest_algorithm);
 
-            if let Some(signing_certificate) = &signer.signing_certificate {
-                if !seen_certificates.iter().any(|x| x == signing_certificate) {
+            if let Some(signing_certificate) = &signer.signing_certificate
+                && !seen_certificates.iter().any(|x| x == signing_certificate) {
                     seen_certificates.push(signing_certificate.clone());
                 }
-            }
 
             let version = CmsVersion::V1;
             let digest_algorithm = DigestAlgorithmIdentifier {
