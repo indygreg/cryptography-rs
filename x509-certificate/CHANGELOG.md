@@ -6,6 +6,7 @@
 
 Released on ReleaseDate.
 
+* MSRV 1.85 -> 1.88.
 * `bytes` 1.8 -> 1.10.
 
 ## 0.25.0
@@ -211,8 +212,7 @@ Released on 2022-12-19.
 
 * Properly parse `TbsCertificate` that is missing a `version` field.
   Before, we\'d get a `Malformed` error if this optional field was
-  missing. Now, we correctly interpret a missing field as version 1.
-  (#521)
+  missing. Now, we correctly interpret a missing field as version 1. (#521)
 
 ## 0.7.0
 
