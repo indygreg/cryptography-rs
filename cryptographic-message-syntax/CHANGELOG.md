@@ -11,6 +11,9 @@ Released on ReleaseDate.
 * `reqest` 0.12 -> 0.13.
 * There is now an API to control the CMS version emitted in signatures.
   Custom versions currently change nothing beyond the version number.
+* The `ContentInfo` struct from RFC 5652 is now properly encoded with
+  `[0] EXPLICIT`. Previously, this was missing and some parsers may have
+  rejected the output.
 
 ## 0.28.0
 

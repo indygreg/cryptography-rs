@@ -124,12 +124,19 @@ impl ContentInfo {
 
 impl Values for ContentInfo {
     fn encoded_len(&self, mode: Mode) -> usize {
-        encode::sequence((self.content_type.encode_ref(), &self.content)).encoded_len(mode)
+        encode::sequence((
+            self.content_type.encode_ref(),
+            encode::sequence_as(Tag::CTX_0, &self.content),
+        ))
+        .encoded_len(mode)
     }
 
     fn write_encoded<W: Write>(&self, mode: Mode, target: &mut W) -> Result<(), std::io::Error> {
-        encode::sequence((self.content_type.encode_ref(), &self.content))
-            .write_encoded(mode, target)
+        encode::sequence((
+            self.content_type.encode_ref(),
+            encode::sequence_as(Tag::CTX_0, &self.content),
+        ))
+        .write_encoded(mode, target)
     }
 }
 
